@@ -1,0 +1,44 @@
+chat:
+  node-id: ${NODE_ID:${HOSTNAME:local}}
+  backend: ${CHAT_BACKEND:postgres}
+  history-size: 50
+  recent-buffer-size: 5000
+  sse:
+    max-connection-age: 10m
+    heartbeat-interval: 15s
+    retry: 2s
+    client-queue-capacity: 1000
+    stats-interval: 30s
+  db:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/chat}
+    username: ${DB_USER:chat}
+    password: ${DB_PASSWORD:chat}
+    pool-size: 20
+
+spring:
+  application:
+    name: chat-server
+  threads:
+    virtual:
+      enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: 10s
+
+server:
+  port: 8080
+  shutdown: graceful
+  tomcat:
+    # Each SSE client is an open connection; Tomcat's default cap is 8192.
+    max-connections: 20000
+    accept-count: 1000
+    keep-alive-timeout: 60s
+
+logging:
+  level:
+    root: INFO
+    demo.chat: INFO
+    # DEBUG shows every fan-out and every notification batch.
+    demo.chat.backend: INFO
+    # Client disconnects surface here as noisy warnings; the hub already logs them.
+    org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitterReturnValueHandler: ERROR
+    org.springframework.web.context.request.async: ERROR

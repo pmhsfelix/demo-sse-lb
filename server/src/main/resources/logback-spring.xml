@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <springProperty name="NODE_ID" source="chat.node-id" defaultValue="local"/>
+    <!--
+      [node-a] on every line, plus the thread (virtual threads are named sse-<client>, pg-listener)
+      and the SSE client / request id when known.
+    -->
+    <property name="PATTERN"
+              value="%d{HH:mm:ss.SSS} %highlight(%-5level) [${NODE_ID}] %cyan(%-22.22thread) %magenta(%-18.18logger{0}) %X{client:-}%X{req:-} %msg%n"/>
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${PATTERN}</pattern>
+        </encoder>
+    </appender>
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>
